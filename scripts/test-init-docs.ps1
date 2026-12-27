@@ -59,7 +59,7 @@ function Get-RelativeFileHashes {
     param([string]$Root)
 
     $result = [ordered]@{}
-    foreach ($file in Get-ChildItem -LiteralPath $Root -Recurse -File | Sort-Object FullName) {
+    foreach ($file in Get-ChildItem -LiteralPath $Root -Recurse -File -Force | Sort-Object FullName) {
         $relative = [System.IO.Path]::GetRelativePath($Root, $file.FullName).Replace('\', '/')
         $result[$relative] = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
     }
@@ -335,6 +335,50 @@ try {
         Assert-True ($bashPlaceholders.Stdout.Replace("`r`n", "`n") -ceq $placeholders.Stdout.Replace("`r`n", "`n")) "Bash and PowerShell --list-placeholders output diverged."
     }
 
+    Write-Host "==> actual field lists, strict previews and UTF-8 answer files agree across shells"
+    $listed = Invoke-InitializerPowerShell @("-Profile", "personal", "-ListValues")
+    Assert-True ($listed.ExitCode -eq 0 -and $listed.Stdout.Contains("docs/guides/setup.md::DESCRIPTION=")) $listed.Output
+    Assert-True ($listed.Stdout -match "(?m)^TOOL=" -and $listed.Stdout -match "(?m)^USER_B=") $listed.Output
+    $excluded = Invoke-InitializerPowerShell @("-Profile", "personal", "-IncludePack", "api", "-ExcludePack", "architecture", "-ListPlaceholders")
+    Assert-True ($excluded.ExitCode -eq 2) "ListPlaceholders must enforce the same dependency rules as generation."
+    $answers = Join-Path $tempRoot "中文 [inputs].values"
+    Copy-Item -LiteralPath (Join-Path $repoRoot "examples/personal.values") -Destination $answers
+    $psCalendar = Join-Path $tempRoot "日历 [PS]"
+    $psOptions = @(
+        "-Profile", "personal", "-Target", $psCalendar, "-Owner", "示例作者", "-ProjectName", "月历 & Demo",
+        "-Date", "2024-02-29", "-ValuesFile", $answers, "-SetValue", "OUT_OF_SCOPE=/api/v1?key=a=b",
+        "-RequireComplete", "-Json"
+    )
+    $preview = Invoke-InitializerPowerShell ($psOptions + "-DryRun")
+    Assert-True ($preview.ExitCode -eq 0 -and -not (Test-Path -LiteralPath $psCalendar)) $preview.Output
+    $previewPlan = $preview.Stdout | ConvertFrom-Json -AsHashtable
+    Assert-True ($previewPlan.dry_run -and $previewPlan.counts.CREATE -eq 8 -and $previewPlan.needs_review.Count -eq 0) $preview.Output
+    $psResult = Invoke-InitializerPowerShell $psOptions
+    Assert-True ($psResult.ExitCode -eq 0 -and -not ($psResult.Stdout | ConvertFrom-Json).dry_run) $psResult.Output
+    $scope = Get-Content -Raw -LiteralPath (Join-Path $psCalendar "docs/requirements/project-background-and-scope.md")
+    Assert-True ($scope.Contains("/api/v1?key=a=b") -and $scope.Contains("闰年二月")) "CLI override lost its literal value."
+    if ($null -ne $bash) {
+        $shCalendar = Join-Path $tempRoot "日历 [Bash]"
+        $shResult = Invoke-CapturedProcess $bash @(
+            (Convert-ToBashPathArgument $bashScript), "--profile", "personal", "--target", (Convert-ToBashPathArgument $shCalendar),
+            "--project-name", "月历 & Demo", "--owner", "示例作者", "--date", "2024-02-29",
+            "--values-file", (Convert-ToBashPathArgument $answers), "--set", "OUT_OF_SCOPE=/api/v1?key=a=b",
+            "--require-complete", "--json"
+        )
+        Assert-True ($shResult.ExitCode -eq 0 -and ($shResult.Stdout | ConvertFrom-Json).counts.CREATE -eq 8) $shResult.Output
+        $psHashes = Get-RelativeFileHashes $psCalendar
+        $shHashes = Get-RelativeFileHashes $shCalendar
+        Assert-True ($psHashes.Count -eq 8 -and $shHashes.Count -eq 8) "Expected seven files and state.tsv"
+        foreach ($name in $psHashes.Keys) {
+            Assert-True ($shHashes[$name] -ceq $psHashes[$name]) "Different output for $name"
+        }
+        $excluded = Invoke-CapturedProcess $bash @(
+            (Convert-ToBashPathArgument $bashScript), "--profile", "personal", "--include-pack", "api",
+            "--exclude-pack", "architecture", "--list-placeholders"
+        )
+        Assert-True ($excluded.ExitCode -eq 2) "Bash list mode accepted a missing dependency."
+    }
+
     Write-Host "==> dry-run writes nothing and all presets resolve"
     foreach ($profile in @("personal", "commercial", "open-source")) {
         $target = Join-Path $tempRoot "dry-$profile"
@@ -442,8 +486,16 @@ try {
 
     Write-Host "==> strict personal generation accepts document fields and signs CRLF source templates as LF"
     $crlfSource = New-Item -ItemType Directory -Path (Join-Path $tempRoot "template-source-crlf")
-    foreach ($tree in @("scaffold", "docs", "scripts")) {
-        Copy-Item -LiteralPath (Join-Path $repoRoot $tree) -Destination $crlfSource.FullName -Recurse -Force
+    $manifest = Import-Csv -LiteralPath (Join-Path $repoRoot 'scaffold/files.tsv') -Delimiter "`t"
+    $needed = @(
+        'scaffold/VERSION', 'scaffold/packs.tsv', 'scaffold/profiles.tsv', 'scaffold/files.tsv', 'scaffold/placeholders.tsv',
+        'scripts/init-docs.ps1', 'scripts/init-docs.sh', 'scripts/init-docs.py', 'scripts/lib/run-docs.ps1',
+        'scripts/lib/run-docs.sh', 'scripts/lib/doclib.py', 'scripts/lib/manifest.py', 'scripts/lib/transaction.py'
+    ) + @($manifest | Where-Object { ($_.packs -split ';') -contains 'core' } | Select-Object -ExpandProperty source)
+    foreach ($file in $needed) {
+        $dest = Join-Path $crlfSource.FullName $file
+        [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dest)) | Out-Null
+        Copy-Item -LiteralPath (Join-Path $repoRoot $file) -Destination $dest
     }
     $fixtureTemplate = "docs/features/feature-template.md"
     $sourceFile = Join-Path $crlfSource.FullName $fixtureTemplate
@@ -451,6 +503,20 @@ try {
     [IO.File]::WriteAllText($sourceFile, $lfText)
     $expectedHash = (Get-FileHash -LiteralPath $sourceFile -Algorithm SHA256).Hash.ToLowerInvariant()
     [IO.File]::WriteAllText($sourceFile, $lfText.Replace("`n", "`r`n"))
+    Write-Host "==> legacy digest helpers agree on LF, CRLF and file paths"
+    . (Join-Path $repoRoot "scripts/lib/template-hash.ps1")
+    $crlfHash = (Get-FileHash -LiteralPath $sourceFile -Algorithm SHA256).Hash.ToLowerInvariant()
+    Assert-True ((Get-TemplateTextHash -Path $sourceFile) -ceq $expectedHash) "PowerShell LF helper differs."
+    Assert-True ((Get-TemplateTextHash -Path $sourceFile -LegacyCrlf) -ceq $crlfHash) "PowerShell CRLF helper differs."
+    if ($null -ne $bash) {
+        $helper = Invoke-CapturedProcess $bash @(
+            "--noprofile", "--norc", "-c",
+            'source scripts/lib/template-hash.sh; template_text_hash "$1"; template_text_hash "$1" crlf',
+            "docs-test", (Convert-ToBashPathArgument $sourceFile)
+        )
+        $hashes = $helper.Stdout.Trim() -split "\r?\n"
+        Assert-True ($helper.ExitCode -eq 0 -and $hashes[0] -ceq $expectedHash -and $hashes[1] -ceq $crlfHash) $helper.Output
+    }
     $bodyValues = @(
         'SCOPE=文档', 'RELATED_DOCS=README.md', 'TOOL=PowerShell', 'TOOL_VERSION=7',
         'DESCRIPTION=入口与验收', 'ISSUE_TITLE=启动', 'USER_A=维护者', 'USER_B=读者',
@@ -514,7 +580,7 @@ try {
     $state = Get-Content -LiteralPath (Join-Path $openSourceTarget ".docs-template\state.tsv") -Raw -Encoding UTF8
     $stateHeader = ($state -split "`r?`n", 2)[0]
     Assert-True ($stateHeader -ceq "schema_version`ttemplate_version`tdestination`tsource`tpacks`tplaceholder_policy`tsha256") "state.tsv does not use the required seven-column schema."
-    Assert-True ($state -notmatch "(?m)^1`t1\.0\.0`t\.gitignore`t") "Preserved file must not appear in state.tsv."
+    Assert-True ($state -notmatch "(?m)^1`t[^`t]+`t\.gitignore`t") "Preserved file must not appear in state.tsv."
     $rootReadme = Get-Content -LiteralPath (Join-Path $openSourceTarget "README.md") -Raw -Encoding UTF8
     Assert-True ($rootReadme -match "已启用项目入口") "Root README is missing its generated entry catalog."
     Assert-True ($rootReadme -match "CONTRIBUTING\.md") "Open-source entry catalog does not expose CONTRIBUTING.md."

@@ -11,7 +11,7 @@
 按本次任务选择对应入口和章节；下表不是每次修改前的通读清单。已读取且仍适用的内容无需重复加载。
 
 | 当前任务 | 阅读入口 |
-|---|---|
+| --- | --- |
 | 选择文档能力或生成项目 | [仓库 README](../README.md) 的 profile / pack 与 `../template-mapping.md` |
 | 了解产品或确定范围 | `requirements/project-background-and-scope.md`；完整需求仅在对应 pack 启用时查阅 |
 | 修改功能、架构、API 或数据 | 相关 `features/` 规格及已启用的 architecture / api / data 文档 |
@@ -26,7 +26,7 @@
 ### 2.1 目录与启用条件
 
 | 路径 | 用途 | 启用条件 |
-|------|------|----------|
+| ------ | ------ | ---------- |
 | `requirements/` | 项目背景、范围、用例、阶段 / 版本范围冻结 | 背景与范围属于 core；其余由 `requirements` pack 启用 |
 | `design/` | 架构、接口、数据库、权限、状态流转 | 按 `architecture`、`workflow`、`api`、`data`、`frontend`、`frontend-api-contract` 等能力 pack 启用 |
 | `features/` | 功能规格索引与可复用模板 | core |
@@ -45,7 +45,7 @@
 #### 设计与契约
 
 | 路径 | 用途 | 启用条件 |
-|------|------|----------|
+| ------ | ------ | ---------- |
 | `design/system-design-overview.md` | 系统边界、核心流程与非功能设计总览（代码分层见 `architecture-overview.md`） | 需要独立说明系统级流程与非功能指标 |
 | `design/rfc-template.md` | RFC / 设计提案模板 | 变更影响多个模块、对外契约或协作边界，需要先评审方案 |
 | `design/api-changes.md` | API 破坏性变更与迁移指南 | 对外提供 API 且有外部调用方 |
@@ -58,7 +58,7 @@
 #### 团队协作与上手
 
 | 路径 | 用途 | 启用条件 |
-|------|------|----------|
+| ------ | ------ | ---------- |
 | `guides/onboarding.md` | 新人 Onboarding | 有新人入职场景 |
 | `guides/team-collaboration.md` | 团队角色、RACI、Review、模块责任 | 多人协作或模块责任需要统一 |
 | `guides/merge-conflict-playbook.md` | integration 分支、只读模拟合并、冲突分类和缺陷退回规则 | 多分支合并冲突频繁 |
@@ -67,7 +67,7 @@
 #### 商业交付
 
 | 路径 | 用途 | 启用条件 |
-|------|------|----------|
+| ------ | ------ | ---------- |
 | `business/quotation-estimate.md` | 商业化项目报价、工期、成本和风险缓冲预估 | 项目需要对外报价或交付周期承诺 |
 | `business/customer-confirmation.md` | 客户确认、外部依赖和待决策事项 | 商业项目需要固定双方已确认事实和等待项 |
 | `business/delivery-acceptance.md` | 交付物、验收证据、遗留项和项目交接 | 商业项目进入交付或验收阶段 |
@@ -76,7 +76,7 @@
 #### 开源治理、安全与支持
 
 | 路径 | 用途 | 启用条件 |
-|------|------|----------|
+| ------ | ------ | ---------- |
 | `guides/license-selection.md` | 开源许可证选择与落地检查 | 项目准备公开授权或调整许可证 |
 | `guides/open-source-governance.md` | 开源维护者、决策、权限和继任治理 | 项目接受外部使用或贡献 |
 | `guides/security.md` | 安全与合规规范 | 涉及敏感数据或合规要求 |
@@ -85,7 +85,7 @@
 #### 运维、复盘与迁移
 
 | 路径 | 用途 | 启用条件 |
-|------|------|----------|
+| ------ | ------ | ---------- |
 | `guides/runbook.md` | 运维手册 | 存在线上部署或值班体系 |
 | `guides/troubleshooting.md` | 故障排查模板 | 需要沉淀常见故障现象、检查命令、解决步骤和升级路径 |
 | `devlog/postmortem-template.md` | 问题复盘模板 | 需要沉淀异常、事故、复杂排障或失败方案 |

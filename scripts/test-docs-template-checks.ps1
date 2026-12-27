@@ -124,6 +124,21 @@ function Assert-PlaceholderPairExitCode {
     Assert-True ($Pair.Bash.ExitCode -eq $ExpectedExitCode) "$Message`nBash:`n$($Pair.Bash.Output)"
 }
 
+Write-Host "==> current repository indexes stay synchronized"
+$currentConsistency = Invoke-CapturedPwsh `
+    -Arguments @("-NoProfile", "-File", (Join-Path $repoRoot "scripts\check-docs-consistency.ps1")) `
+    -WorkingDirectory $repoRoot
+Assert-True ($currentConsistency.ExitCode -eq 0) $currentConsistency.Output
+
+function Copy-CheckFixture {
+    param([string]$Fixture, [string[]]$Paths)
+    foreach ($file in $Paths) {
+        $destination = Join-Path $Fixture $file
+        [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($destination)) | Out-Null
+        Copy-Item -LiteralPath (Join-Path $repoRoot $file) -Destination $destination
+    }
+}
+
 $script:BashExecutable = Get-BashExecutable
 
 Write-Host "==> PowerShell and Bash placeholder checks support template repository mode"
@@ -137,13 +152,10 @@ Assert-PlaceholderPairExitCode $examplePlaceholder 0 "Example placeholder checks
 Write-Host "==> placeholder checks reject residual, malformed, missing-target, and CODEOWNERS markers consistently"
 $placeholderTempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("docs-template-placeholder-" + [guid]::NewGuid().ToString("N"))
 try {
-    New-Item -ItemType Directory -Path (Join-Path $placeholderTempRoot "scripts") -Force | Out-Null
-    Copy-Item -LiteralPath (Join-Path $repoRoot "scripts\check-placeholders.ps1") -Destination (Join-Path $placeholderTempRoot "scripts\check-placeholders.ps1")
-    Copy-Item -LiteralPath (Join-Path $repoRoot "scripts\check-placeholders.sh") -Destination (Join-Path $placeholderTempRoot "scripts\check-placeholders.sh")
-    New-Item -ItemType Directory -Path (Join-Path $placeholderTempRoot "scripts/lib") | Out-Null
-    foreach ($helper in @("template-hash.ps1", "template-hash.sh")) {
-        Copy-Item -LiteralPath (Join-Path $repoRoot "scripts/lib/$helper") -Destination (Join-Path $placeholderTempRoot "scripts/lib/$helper")
-    }
+    Copy-CheckFixture $placeholderTempRoot @(
+        "scripts/check-placeholders.ps1", "scripts/check-placeholders.sh", "scripts/check-placeholders.py",
+        "scripts/lib/run-docs.ps1", "scripts/lib/run-docs.sh", "scripts/lib/doclib.py"
+    )
 
     New-Item -ItemType Directory -Path (Join-Path $placeholderTempRoot "cases\clean\docs") -Force | Out-Null
     Set-Content -LiteralPath (Join-Path $placeholderTempRoot "cases\clean\docs\project.md") -Encoding UTF8 -Value "# Filled project"
@@ -416,8 +428,10 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $tempRoot "scripts") -Force | Out-Null
     New-Item -ItemType Directory -Path (Join-Path $tempRoot "docs\foo") -Force | Out-Null
 
-    Copy-Item -LiteralPath (Join-Path $repoRoot "scripts\check-docs-consistency.ps1") `
-        -Destination (Join-Path $tempRoot "scripts\check-docs-consistency.ps1")
+    Copy-CheckFixture $tempRoot @(
+        "scripts/check-docs-consistency.ps1", "scripts/check-docs-consistency.py",
+        "scripts/lib/run-docs.ps1", "scripts/lib/doclib.py", "scripts/test-docs-template-checks.ps1"
+    )
 
     Set-Content -LiteralPath (Join-Path $tempRoot "README.md") -Encoding UTF8 -Value @"
 # Minimal Template
@@ -447,45 +461,18 @@ This document also mentions README.md only.
 
     Assert-True ($consistency.ExitCode -ne 0) "Expected duplicate README.md basename to be rejected, but consistency check passed."
     Assert-True ($consistency.Output -match "docs/foo/README\.md") $consistency.Output
+
+    Write-Host "==> full template check rejects stale indexes before unrelated checks"
+    New-Item -ItemType Directory -Path (Join-Path $tempRoot "docs/unindexed") | Out-Null
+    Set-Content -LiteralPath (Join-Path $tempRoot "docs/unindexed/new-doc.md") -Value "# New Doc"
+    $stale = Invoke-CapturedPwsh -WorkingDirectory $tempRoot -Arguments @(
+        "-NoProfile", "-File", (Join-Path $tempRoot "scripts/test-docs-template-checks.ps1")
+    )
+    Assert-True ($stale.ExitCode -ne 0 -and $stale.Output.Contains("docs/unindexed/new-doc.md")) $stale.Output
 }
 finally {
     if (Test-Path -LiteralPath $tempRoot) {
         Remove-Item -LiteralPath $tempRoot -Recurse -Force
-    }
-}
-
-Write-Host "==> current repository indexes stay synchronized"
-$currentConsistency = Invoke-CapturedPwsh `
-    -Arguments @("-NoProfile", "-File", (Join-Path $repoRoot "scripts\check-docs-consistency.ps1")) `
-    -WorkingDirectory $repoRoot
-Assert-True ($currentConsistency.ExitCode -eq 0) $currentConsistency.Output
-
-if ($env:DOCS_TEMPLATE_SKIP_META_CHECKS -ne "1") {
-    Write-Host "==> full template check rejects stale current-repository indexes"
-    $fullCheckTempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("docs-template-full-check-" + [guid]::NewGuid().ToString("N"))
-    try {
-        Copy-Item -LiteralPath $repoRoot -Destination $fullCheckTempRoot -Recurse -Force
-        New-Item -ItemType Directory -Path (Join-Path $fullCheckTempRoot "docs\unindexed") -Force | Out-Null
-        Set-Content -LiteralPath (Join-Path $fullCheckTempRoot "docs\unindexed\new-doc.md") -Encoding UTF8 -Value "# New Doc"
-
-        $previousSkipMeta = $env:DOCS_TEMPLATE_SKIP_META_CHECKS
-        $env:DOCS_TEMPLATE_SKIP_META_CHECKS = "1"
-        try {
-            $staleIndexCheck = Invoke-CapturedPwsh `
-                -Arguments @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", (Join-Path $fullCheckTempRoot "scripts\test-docs-template-checks.ps1")) `
-                -WorkingDirectory $fullCheckTempRoot
-        }
-        finally {
-            $env:DOCS_TEMPLATE_SKIP_META_CHECKS = $previousSkipMeta
-        }
-
-        Assert-True ($staleIndexCheck.ExitCode -ne 0) "Full docs-template checks should fail when a current docs file is missing from the indexes."
-        Assert-True ($staleIndexCheck.Output -match "docs/unindexed/new-doc\.md|unindexed") $staleIndexCheck.Output
-    }
-    finally {
-        if (Test-Path -LiteralPath $fullCheckTempRoot) {
-            Remove-Item -LiteralPath $fullCheckTempRoot -Recurse -Force
-        }
     }
 }
 

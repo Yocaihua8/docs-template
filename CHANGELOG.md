@@ -7,37 +7,51 @@
 ## [Unreleased]
 
 ### Added
+
 - {{ADDED_CHANGE}}
 
 ### Changed
+
 - {{CHANGED_CHANGE}}
 
 ### Fixed
+
 - {{FIXED_CHANGE}}
 
 ### Removed
+
 - {{REMOVED_CHANGE}}
 
 ### Security
+
 - {{SECURITY_CHANGE}}
 
 ---
 
-## [{{RELEASE_VERSION}}] - {{CURRENT_DATE}}
+## 附录：填写示例
+
+发布时将已完成条目移到实际版本下，写明真实日期，保留一个空的 `Unreleased` 区域。
+
+## [{{RELEASE_VERSION}}] - {{RELEASE_DATE}}
 
 ### Added
+
 - {{ADDED_CHANGE}}
 
 ### Changed
+
 - {{CHANGED_CHANGE}}
 
 ### Fixed
+
 - {{FIXED_CHANGE}}
 
 ### Removed
+
 - {{REMOVED_CHANGE}}
 
 ### Security
+
 - {{SECURITY_CHANGE}}
 
 ---
@@ -48,7 +62,7 @@
 2. 未发布内容统一写到 `Unreleased`。
 3. 只记录对使用者 / 维护者有意义的变更，不记录无意义微调。
 4. 每条尽量写"结果"，不要只写"做了什么"。
-5. 使用本模板时，将 `{{PLACEHOLDER_NAME}}` 占位符替换为真实发布信息；无内容的分类可以删除或保留为空。
+5. 使用本模板时，将占位符替换为真实发布信息。无内容的分类可以删除或保留为空。
 
 ## 预发布检查清单
 

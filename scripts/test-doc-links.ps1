@@ -137,7 +137,7 @@ try {
     $positiveRoot = Join-Path $tempRoot "positive"
     $negativeRoot = Join-Path $tempRoot "negative"
     New-Item -ItemType Directory -Path $positiveRoot, $negativeRoot -Force | Out-Null
-    Copy-Item -LiteralPath $bashChecker -Destination (Join-Path $tempRoot "check-doc-links.sh")
+    $bashEntry = $bashChecker.Replace('\', '/')
 
     Set-Utf8File (Join-Path $positiveRoot "README.md") @'
 # Project Home
@@ -224,18 +224,18 @@ try {
     }
     Assert-True ($bashTempPathExit -eq 0) "Unable to obtain Bash temporary path: $($bashTempPathOutput | Out-String)"
     $bashTempPath = ($bashTempPathOutput | Out-String).Trim()
-    $bashPositiveAbsolute = Invoke-BashChecker $bash $tempRoot "./check-doc-links.sh" @("--target", "$bashTempPath/positive")
+    $bashPositiveAbsolute = Invoke-BashChecker $bash $tempRoot $bashEntry @("--target", "$bashTempPath/positive")
     Assert-ExitCode $bashPositiveAbsolute 0 "Bash positive absolute target"
-    $bashPositiveRelative = Invoke-BashChecker $bash $tempRoot "./check-doc-links.sh" @("positive")
+    $bashPositiveRelative = Invoke-BashChecker $bash $tempRoot $bashEntry @("positive")
     Assert-ExitCode $bashPositiveRelative 0 "Bash positive relative target"
-    $bashPositiveDefault = Invoke-BashChecker $bash $positiveRoot "../check-doc-links.sh" @()
+    $bashPositiveDefault = Invoke-BashChecker $bash $positiveRoot $bashEntry @()
     Assert-ExitCode $bashPositiveDefault 0 "Bash positive default target"
-    $bashPositiveFile = Invoke-BashChecker $bash $tempRoot "./check-doc-links.sh" @("$bashTempPath/positive/README.md")
+    $bashPositiveFile = Invoke-BashChecker $bash $tempRoot $bashEntry @("$bashTempPath/positive/README.md")
     Assert-ExitCode $bashPositiveFile 0 "Bash positive Markdown file target"
 
     Write-Host "==> both checkers reject missing files, images, anchors, case mismatches, and image directories"
     $psNegative = Invoke-PowerShellChecker $tempRoot @("-Target", $negativeRoot)
-    $bashNegative = Invoke-BashChecker $bash $tempRoot "./check-doc-links.sh" @("negative")
+    $bashNegative = Invoke-BashChecker $bash $tempRoot $bashEntry @("negative")
     Assert-ExitCode $psNegative 1 "PowerShell negative fixture"
     Assert-ExitCode $bashNegative 1 "Bash negative fixture"
     Assert-True ($psNegative.Output -match 'FAIL found 6 invalid local Markdown link\(s\)') $psNegative.Output
@@ -262,7 +262,7 @@ try {
     Assert-True ($LASTEXITCODE -eq 0) "Could not stage the tracked fixture."
     $gitResults = @(
         (Invoke-PowerShellChecker $gitRoot @()),
-        (Invoke-BashChecker $bash $gitRoot "../check-doc-links.sh" @())
+        (Invoke-BashChecker $bash $gitRoot $bashEntry @())
     )
     foreach ($result in $gitResults) {
         Assert-ExitCode $result 1 "Git source selection"
@@ -271,7 +271,7 @@ try {
     }
     foreach ($result in @(
         (Invoke-PowerShellChecker $gitRoot @("-Target", "docs")),
-        (Invoke-BashChecker $bash $gitRoot "../check-doc-links.sh" @("docs"))
+        (Invoke-BashChecker $bash $gitRoot $bashEntry @("docs"))
     )) {
         Assert-ExitCode $result 1 "Git subdirectory target"
         Assert-True ($result.Output.Contains("new-missing.md") -and $result.Output -match 'FAIL found 1 invalid') $result.Output
@@ -279,7 +279,7 @@ try {
 
     Write-Host "==> both checkers return 2 for a missing target"
     $psMissing = Invoke-PowerShellChecker $tempRoot @("-Target", "does-not-exist")
-    $bashMissing = Invoke-BashChecker $bash $tempRoot "./check-doc-links.sh" @("does-not-exist")
+    $bashMissing = Invoke-BashChecker $bash $tempRoot $bashEntry @("does-not-exist")
     Assert-ExitCode $psMissing 2 "PowerShell missing target"
     Assert-ExitCode $bashMissing 2 "Bash missing target"
 

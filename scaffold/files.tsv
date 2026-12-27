@@ -62,15 +62,20 @@ docs/design/permission-matrix.md	docs/design/permission-matrix.md	access-control
 docs/guides/migration-guide-template.md	docs/guides/migration-guide-template.md	migration	copy	fail	preserve-template	guides	可复用版本升级与回滚指南
 docs/guides/technical-migration-plan.md	docs/guides/technical-migration-plan.md	migration	render	fail	replace	guides	框架、工具或模块技术迁移计划
 docs/glossary.md	docs/glossary.md	glossary	render	fail	replace	glossary	项目术语、角色、实体与废弃用词
-docs/guides/testing.md	docs/guides/testing.md	tooling	render	fail	replace	guides	测试分层、最低要求、用例与命令
+docs/guides/testing.md	docs/guides/testing.md	tooling	render	fail	replace	guides	[本地文档检查](guides/testing.md#文档检查)、测试策略与验收命令
 .editorconfig	.editorconfig	tooling	copy	preserve	none	tooling	编辑器基础格式配置
 .gitignore	.gitignore	tooling	copy	preserve	none	tooling	通用本地文件与构建产物忽略规则
 .markdownlint.json	.markdownlint.json	tooling	copy	preserve	none	tooling	Markdown lint 配置
 scripts/check-placeholders.ps1	scripts/check-placeholders.ps1	tooling	copy	preserve	none	tooling	PowerShell 消费者占位符检查
 scripts/check-placeholders.sh	scripts/check-placeholders.sh	tooling	copy	preserve	none	tooling	Bash 消费者占位符检查
-scripts/lib/template-hash.ps1	scripts/lib/template-hash.ps1	tooling	copy	fail	none	tooling	PowerShell 可复用模板文本摘要
-scripts/lib/template-hash.sh	scripts/lib/template-hash.sh	tooling	copy	fail	none	tooling	Bash 可复用模板文本摘要
+scripts/check-placeholders.py	scripts/check-placeholders.py	tooling	copy	fail	none	tooling	占位符与模板状态检查实现
+scripts/check-doc-links.py	scripts/check-doc-links.py	tooling	copy	fail	none	tooling	本地 Markdown 链接与锚点检查实现
+scripts/lib/doclib.py	scripts/lib/doclib.py	tooling	copy	fail	none	tooling	共享的扫描范围、路径和字段语法
+scripts/lib/run-docs.ps1	scripts/lib/run-docs.ps1	tooling	copy	fail	none	tooling	PowerShell 调用 Python 3.8+ 标准库
+scripts/lib/run-docs.sh	scripts/lib/run-docs.sh	tooling	copy	fail	none	tooling	Bash 调用 Python 3.8+ 标准库
+scripts/lib/template-hash.ps1	scripts/lib/template-hash.ps1	tooling	copy	fail	none	tooling	PowerShell 旧版模板摘要函数入口
+scripts/lib/template-hash.sh	scripts/lib/template-hash.sh	tooling	copy	fail	none	tooling	Bash 旧版模板摘要函数入口
 scripts/.gitattributes	scripts/.gitattributes	tooling	copy	preserve	none	tooling	Git 检出时为 Bash 脚本保留 LF 换行
 scripts/check-doc-links.ps1	scripts/check-doc-links.ps1	tooling	copy	preserve	none	tooling	PowerShell 消费者本地文档链接检查
 scripts/check-doc-links.sh	scripts/check-doc-links.sh	tooling	copy	preserve	none	tooling	Bash 消费者本地文档链接检查
-scaffold/templates/docs-checks.yml	.github/workflows/docs-checks.yml	github-ci	copy	preserve	none	github	活动文档填写完成后显式启用的 GitHub Actions 严格门禁
+scaffold/templates/docs-checks.yml	.github/workflows/docs-checks.yml	github-ci	copy	preserve	none	github	失效链接和执行错误立即阻断。字段检查通过后创建 `.docs-template/strict-ci`，启用残留字段阻断

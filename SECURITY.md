@@ -3,7 +3,7 @@
 本文件说明**如何向本项目上报安全漏洞**。它与 `docs/guides/security.md` 职责不同：
 
 | 文件 | 面向 | 内容 |
-|------|------|------|
+| ------ | ------ | ------ |
 | `SECURITY.md`（本文件） | 外部安全研究者 / 用户 | 上报漏洞的渠道、响应承诺 |
 | `docs/guides/security.md`（若启用 security pack） | 项目开发者 | 项目自身的安全基线、条件要求和事件响应流程 |
 
@@ -16,7 +16,7 @@
 ## 响应承诺
 
 | 阶段 | 时效 |
-|------|------|
+| ------ | ------ |
 | 确认收到 | {{SECURITY_ACK_TARGET}} |
 | 初步评估与反馈 | {{SECURITY_ASSESSMENT_TARGET}} |
 | 高危问题修复 / 缓解目标 | {{HIGH_SEVERITY_FIX_TARGET}} |

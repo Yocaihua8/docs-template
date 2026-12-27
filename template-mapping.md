@@ -5,11 +5,13 @@
 ## 1. 工程协作类
 
 ### 来源
+
 - `CONTRIBUTING.md`
 - `CHANGELOG.md`
 - 原有分支/测试/协作相关说明
 
 ### 归入位置
+
 - `AGENTS.md`（AI 编码助手操作上下文）
 - `CONTRIBUTING.md`
 - `CHANGELOG.md`
@@ -17,7 +19,8 @@
 - `.github/ISSUE_TEMPLATE/`
 - `.github/CODEOWNERS`
 - `.github/workflows/docs-checks.yml`（下游项目文档检查工作流）
-- `scripts/lib/template-hash.ps1`、`scripts/lib/template-hash.sh` 与 `scripts/.gitattributes`（本地模板摘要与 Bash 检出规则）
+- `scripts/lib/doclib.py`、`scripts/lib/run-docs.ps1`、`scripts/lib/run-docs.sh` 与 `scripts/.gitattributes`（统一字段、文件、摘要检查及命令入口）
+- `scripts/lib/template-hash.ps1`、`scripts/lib/template-hash.sh`（保留已有摘要函数调用方式）
 - `docs/style-guide.md`（写作规范 / 占位符约定）
 - `docs/features/README.md`（功能文档目录索引）
 - `docs/adr/README.md`（ADR 目录索引）
@@ -39,12 +42,14 @@
 ## 2. 需求分析类
 
 ### 来源
+
 - 软件工程前期设计文档
 - 功能模块设计
 - 用例图
 - 阶段 / 版本范围冻结（包括 MVP、迁移、维护或交付批次）
 
 ### 归入位置
+
 - `docs/requirements/project-background-and-scope.md`
 - `docs/requirements/functional-modules.md`
 - `docs/requirements/use-cases.md`
@@ -53,6 +58,7 @@
 ## 3. 系统设计类
 
 ### 来源
+
 - 系统设计总览
 - 架构设计说明
 - 接口设计文档 / API 文档
@@ -66,6 +72,7 @@
 - 数据分析模型设计
 
 ### 归入位置
+
 - `docs/design/system-design-overview.md`
 - `docs/design/architecture-overview.md`
 - `docs/design/api-spec.md`
@@ -78,6 +85,7 @@
 - `docs/design/frontend-backend-contract-check.md`
 
 ### 说明
+
 - 若项目包含算法/模型设计，可在 `docs/design/` 下新增 `analysis-model-design.md`
 - 若项目偏 AI / OCR / RAG，可新增 `ai-pipeline-design.md`
 - 若需要描述页面结构或导航入口，统一归入 `docs/design/ui-wireframes.md`
@@ -88,40 +96,48 @@
 ## 4. 功能规格类
 
 ### 来源
+
 - 某一个模块的详细说明
 - 某个页面、某条业务链路的行为说明
 
 ### 归入位置
+
 - `docs/features/*.md`
 - 首次编写建议复制 `docs/features/feature-template.md`
 
 ## 5. 决策与风险类
 
 ### 来源
+
 - 风险评估
 - 技术选型说明
 - 替代方案分析
 - RFC / 设计提案
 
 ### 归入位置
+
 - `docs/design/risk-register.md`
 - `docs/design/rfc-template.md`
+- `docs/adr/ADR-000-template.md`（新建决策记录时复制，回填 ADR 索引）
 - `docs/adr/*.md`
 
 ## 6. 待办与规划类
 
 ### 来源
+
 - 已知问题
 - 技术债
 - 尚未做的规划功能
 - 后续路线图草案
 
 ### 归入位置
+
 - `docs/BACKLOG.md`
 
 ## 7. 开发过程记录类
 
 ### 来源
+
 - 开发日志 / 日报 / 周报
 - 问题复盘 / 事故复盘 / 复杂排障总结
 - 跨事件重复出现的失误模式、证据误用或交付反模式
@@ -131,6 +147,7 @@
 - AI 编码助手生成的任务计划
 
 ### 归入位置
+
 - `docs/devlog/YYYY/MM/YYYY-MM-DD.md`（日报）
 - `docs/devlog/YYYY/MM/YYYY-Www.md`（周报，按记录创建日期所属月份归档）
 - 首次编写建议复制 `docs/devlog/devlog-template.md`
@@ -140,6 +157,7 @@
 - 首次编写建议复制 `docs/plans/plan-template.md`
 
 ### 说明
+
 - 重大决策须从 devlog / plan 提升到 `docs/adr/`
 - 跨迭代的待办须从 devlog / plan 提升到 `docs/BACKLOG.md`
 - devlog 仅保留过程记录，不承担定稿职责
@@ -150,6 +168,7 @@
 ## 8. 商务 / 报价 / 工期 / 成本预估类
 
 ### 来源
+
 - 商业报价单
 - 工期预估表
 - 成本拆分表
@@ -159,12 +178,14 @@
 - 交付物基线、验收证据和项目交接清单
 
 ### 归入位置
+
 - `docs/business/quotation-estimate.md`
 - `docs/business/customer-confirmation.md`
 - `docs/business/delivery-acceptance.md`
 - `docs/business/change-request-template.md`
 
 ### 说明
+
 - 报价和工期应使用区间估算，避免单点结论被误读为固定承诺。
 - 工期必须同时区分人日 / 人周与日历周期，并列出并行度、关键路径、外部依赖和等待时间。
 - 变更计费、维护费用、税费和第三方服务费用应单独列出，不要混入功能文档。
@@ -176,7 +197,7 @@
 以下文档**按需启用**，启用后需同步 `docs/README.md` § 目录说明。
 
 | 来源 | 归入位置 | 启用条件 |
-|------|----------|----------|
+| ------ | ---------- | ---------- |
 | 术语表、业务词汇、缩写定义 | `docs/glossary.md` | 术语易混淆、跨团队协作 |
 | 新人上手清单、入职指南 | `docs/guides/onboarding.md` | 有新人入职场景 |
 | 团队角色、RACI、模块责任、评审流转 | `docs/guides/team-collaboration.md` | 多人协作或模块责任需要统一 |

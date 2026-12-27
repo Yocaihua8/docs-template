@@ -6,20 +6,20 @@
 
 ## 1. 开始之前
 
-1. 阅读项目 [`README.md`](README.md) 与 [`docs/README.md`](docs/README.md)。
+1. 阅读[项目首页](./)与[文档索引](docs/README.md)。
 2. 搜索现有 Issue 和 Pull Request，避免重复工作。
 3. 非小型修复先通过 Issue 或讨论入口确认目标、范围和验收方式。
 4. 安全漏洞不要提交公开 Issue；若项目启用了根目录 `SECURITY.md`，按其中私密渠道上报，否则联系项目 Owner 使用已确认的非公开渠道。
 
 ## 2. 本地环境
 
-```bash
-{{INSTALL_COMMAND}}
-{{ENV_INIT_COMMAND}}
-{{DEV_COMMAND}}
-```
+按[搭建指南](docs/guides/setup.md)准备环境。跳过 `N/A` 项，先核实标为 `TBD` 的步骤。
 
-详细步骤和常见问题见 `docs/guides/setup.md`。命令不适用时填写 `N/A` 并给出项目实际入口。
+| 步骤 | 操作 |
+| ------ | ------ |
+| 安装依赖 | `{{INSTALL_COMMAND}}` |
+| 初始化环境 | `{{ENV_INIT_COMMAND}}` |
+| 本地运行 | `{{DEV_COMMAND}}` |
 
 ## 3. 选择贡献范围
 
@@ -52,11 +52,7 @@ docs: 补充本地数据库初始化步骤
 
 ## 5. 测试与验证
 
-提交前运行与改动相关的最小充分验证：
-
-```bash
-{{TEST_ALL_COMMAND}}
-```
+提交前验证改动影响的功能。需要全量测试时使用 `{{TEST_ALL_COMMAND}}`，尚未配置时记录实际执行的人工验证。
 
 PR 中必须如实列出：
 
@@ -72,10 +68,10 @@ PR 中必须如实列出：
 行为发生变化时，同步项目实际启用的对应文档：
 
 | 变化 | 文档 |
-|------|------|
+| ------ | ------ |
 | 需求、范围、验收标准 | `docs/requirements/`、`docs/features/` |
 | API、数据、权限、状态 | `docs/design/` 中已启用的对应文档 |
-| 架构边界或重大取舍 | 架构文档与 ADR |
+| 架构边界或重大取舍 | 已启用的架构文档与 ADR，或现有长期规格 |
 | 安装、测试、发布、支持 | `docs/guides/` 中已启用的对应文档 |
 | 已知问题和技术债 | 项目实际采用的 BACKLOG / Issue 入口 |
 | 对使用者可见的发布变化 | 启用 `release-support` 时写入 `CHANGELOG.md`；否则使用项目实际发布入口 |
