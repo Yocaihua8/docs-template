@@ -4,7 +4,7 @@
 
 用 Codex 起草 README、需求说明和运行指南，也可以用命令行生成 Markdown 模板，自己填写。
 
-[让 Agent 安装](#快速开始) · [示例](examples/order-service/docs/features/order-export.md) · [使用指南](USAGE.md) · [MIT](LICENSE)
+[让 Agent 安装](#快速开始) · [示例](examples/order-service/docs/features/order-export.md) · [指南](USAGE.md) · [MIT](LICENSE)
 
 ## 生成效果
 
@@ -27,17 +27,18 @@ docs/
 
 ## 快速开始
 
-**复制下面这段话给 Agent，让它帮你安装。**
+**复制给 Agent，自动安装 Skill**
 
 ```text
 请从 GitHub 仓库
 Yocaihua8/docs-template
-下载最新正式版的 Skill ZIP。
+下载最新正式版的
+独立 Skill ZIP 包。
 按发布页核对 SHA-256，
 通过后把 docs-template
 装到 Codex 个人技能目录。
 不要覆盖已有的同名目录。
-请验证安装并给出调用示例。
+验证安装并给出调用示例。
 ```
 
 也可以[手动下载 ZIP](https://github.com/Yocaihua8/docs-template/releases/download/v2.0.0/docs-template-skill-v2.0.0.zip)，将解压后的 `docs-template` 文件夹放进 `~/.codex/skills/`。
