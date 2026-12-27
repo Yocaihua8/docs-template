@@ -3,72 +3,53 @@ name: Docs Template Checks
 on:
   pull_request:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
 
 permissions:
   contents: read
 
 jobs:
   docs-template-checks:
-    name: Template repository checks (Ubuntu)
-    runs-on: ubuntu-latest
-
+    name: Template checks (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Run template regression checks
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - name: Test invariants, recovery and offline skill installation
+        run: python -B -X utf8 -m unittest discover -s scripts/tests -v
+      - name: Test PowerShell and Bash entry points
         shell: pwsh
-        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/test-docs-template-checks.ps1
-
-      - name: Run initializer and profile checks
+        run: |
+          $env:TMPDIR = $env:RUNNER_TEMP
+          foreach ($suite in @(
+            'scripts/test-docs-template-checks.ps1',
+            'scripts/test-init-docs.ps1',
+            'scripts/test-doc-links.ps1'
+          )) {
+            pwsh -NoProfile -ExecutionPolicy Bypass -File $suite
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Check the repository with PowerShell
         shell: pwsh
-        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/test-init-docs.ps1
-
-      - name: Run local link checker regression
-        shell: pwsh
-        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/test-doc-links.ps1
-
-      - name: Run docs index consistency check
-        shell: pwsh
-        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/check-docs-consistency.ps1
-
-      - name: Run template placeholder check
-        shell: pwsh
-        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/check-placeholders.ps1 -Mode TemplateRepository
-
-      - name: Run Bash docs consistency and placeholder checks
+        run: |
+          ./scripts/check-docs-consistency.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/check-placeholders.ps1 -Mode TemplateRepository
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/check-doc-links.ps1 .
+          exit $LASTEXITCODE
+      - name: Check the repository with Bash
         shell: bash
         run: |
           bash scripts/check-docs-consistency.sh
           bash scripts/check-placeholders.sh --mode template
-
-  windows-scaffold-checks:
-    name: Scaffold checks (Windows)
-    runs-on: windows-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Run template regression checks
-        shell: pwsh
-        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/test-docs-template-checks.ps1
-
-      - name: Run initializer and profile checks
-        shell: pwsh
-        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/test-init-docs.ps1
-
-      - name: Run local link checker regression
-        shell: pwsh
-        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/test-doc-links.ps1
-
-      - name: Run docs index consistency check
-        shell: pwsh
-        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/check-docs-consistency.ps1
-
-      - name: Run template placeholder check
-        shell: pwsh
-        run: pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/check-placeholders.ps1 -Mode TemplateRepository
+          bash scripts/check-doc-links.sh .

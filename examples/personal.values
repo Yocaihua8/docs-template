@@ -1,0 +1,26 @@
+# 示例项目用 Python 自带的 calendar 打印月历。仅用于演示，项目名和负责人通过参数传入。
+PROJECT_DESCRIPTION=在终端查看指定月份的月历，离线核对日期与星期。
+PROJECT_TYPE=命令行工具
+PHASE=原型
+TARGET_USERS=需要快速查日期的个人用户
+USER_A=日程安排者
+USER_B=N/A
+NEED=不用打开浏览器就能核对一个月的天数与星期。
+SCENARIO=核对闰年二月的最后一天
+docs/requirements/project-background-and-scope.md::SCOPE=在终端查看指定月份的公历
+docs/guides/setup.md::SCOPE=本机终端
+docs/requirements/project-background-and-scope.md::RELATED_DOCS=[运行与验证](../guides/setup.md)
+docs/guides/setup.md::RELATED_DOCS=[项目范围](../requirements/project-background-and-scope.md)
+OUT_OF_SCOPE=日程编辑、跨设备同步和节假日查询
+CONSTRAINTS=仅使用本机 Python 标准库。
+METRIC_NAME=闰年二月最后一天
+TARGET=2024 年 2 月 29 日，星期四
+docs/requirements/project-background-and-scope.md::DESCRIPTION=打印 2024 年 2 月月历，检查最后一行的日期及星期。
+TOOL=Python
+TOOL_VERSION=3.8+
+docs/guides/setup.md::DESCRIPTION=运行标准库 calendar 模块
+INSTALL_COMMAND=N/A
+DEV_COMMAND=python -m calendar 2026 7
+TEST_ALL_COMMAND=python -m calendar 2024 2
+ISSUE_TITLE=终端找不到 python
+ISSUE_RESOLUTION=Windows 试用 py -3，macOS 或 Linux 试用 python3，确认版本后替换命令中的 python。

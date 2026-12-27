@@ -6,7 +6,7 @@ token	required	packs	profiles	default	tbd	description
 {{TARGET_USERS}}	false	core	*		TBD	主要用户或使用方
 {{OWNER}}	true	core	*		TBD	文档或项目负责人
 {{CURRENT_DATE}}	true	core	*		TBD	ISO 8601 日期
-{{RELEASE_VERSION}}	false	release-support	*	Unreleased	TBD	当前版本或待发布版本
+{{RELEASE_VERSION}}	false	release-support	*		TBD	实际发布版本
 {{PACKAGE_MANAGER}}	false	ai-planning	*		N/A	包管理器
 {{SRC_DIR}}	false	ai-planning	*		TBD	生产代码根目录
 {{INSTALL_COMMAND}}	false	core	*		TBD	依赖安装命令
@@ -39,3 +39,14 @@ token	required	packs	profiles	default	tbd	description
 {{CONFIRMATION_DATE}}	false	commercial	*		TBD	客户或双方实际确认日期，不使用初始化日期代替
 {{ACCEPTANCE_DATE}}	false	commercial	*		TBD	实际验收或签收日期，不使用初始化日期代替
 {{MILESTONE_DUE_DATE}}	false	requirements;tracking	*		TBD	阶段或版本里程碑目标日期
+{{OUT_OF_SCOPE}}	false	core	*		TBD	本阶段明确排除的工作
+{{CONSTRAINTS}}	false	core	*		TBD	影响范围的时间、环境、人员或合规限制
+{{ISSUE_RESOLUTION}}	false	core	*		TBD	常见问题的处理步骤或排查入口
+{{RELEASE_DATE}}	false	release-support	*		TBD	版本实际发布日期
+{{LICENSE_DECISION_DATE}}	false	open-source	*		TBD	许可证决定生效日期
+{{TERM_RETIRED_DATE}}	false	glossary	*		TBD	旧术语停止使用的日期
+{{HANDOVER_DATE}}	false	operations	*		TBD	实际交接日期
+{{PHASE_1_START}}	false	migration	*		TBD	迁移阶段一开始日期
+{{PHASE_1_END}}	false	migration	*		TBD	迁移阶段一结束日期
+{{PHASE_2_START}}	false	migration	*		TBD	迁移阶段二开始日期
+{{PHASE_2_END}}	false	migration	*		TBD	迁移阶段二结束日期

@@ -1,0 +1,7 @@
+interface:
+  display_name: "项目文档初始化"
+  short_description: "新项目启动时按需生成文档骨架，保留已有文件并校验链接和待填字段"
+  default_prompt: "用 $docs-template 为当前新项目选择合适的文档，按已知事实生成并验证，保留已有文件。"
+
+policy:
+  allow_implicit_invocation: true

@@ -11,7 +11,7 @@
 ## 1. 变更摘要
 
 | 项目 | 内容 |
-|------|------|
+| ------ | ------ |
 | 客户 / 项目 | {{CLIENT_OR_PROJECT_NAME}} |
 | 提出人 | {{REQUESTER}} |
 | 提出日期 | {{CURRENT_DATE}} |
@@ -29,7 +29,7 @@
 ## 3. 影响评估
 
 | 影响类型 | 结论 | 依据 / 说明 |
-|----------|------|-------------|
+| ---------- | ------ | ------------- |
 | 功能与用户流程 | {{FEATURE_IMPACT}} | {{EVIDENCE_OR_LINK}} |
 | 接口与数据 | {{DATA_OR_API_IMPACT}} | {{EVIDENCE_OR_LINK}} |
 | 权限与安全 | {{SECURITY_OR_AUTH_IMPACT}} | {{EVIDENCE_OR_LINK}} |
@@ -40,7 +40,7 @@
 ## 4. 工时、工期与费用
 
 | 项目 | 调整前 | 本次增量 | 调整后 | 假设与说明 |
-|------|--------|----------|--------|------------|
+| ------ | -------- | ---------- | -------- | ------------ |
 | 工时 | {{EFFORT_BEFORE}} | {{EFFORT_DELTA}} | {{EFFORT_AFTER}} | {{ASSUMPTION}} |
 | 日历工期 | {{DURATION_BEFORE}} | {{DURATION_DELTA}} | {{DURATION_AFTER}} | {{ASSUMPTION}} |
 | 费用 | {{COST_BEFORE}} | {{COST_DELTA}} | {{COST_AFTER}} | {{ASSUMPTION}} |
@@ -50,14 +50,14 @@
 ## 5. 方案与风险
 
 | 方案 | 优点 | 缺点 / 风险 | 推荐结论 |
-|------|------|-------------|----------|
+| ------ | ------ | ------------- | ---------- |
 | {{OPTION_A}} | {{PROS}} | {{CONS}} | {{RECOMMENDATION}} |
 | {{OPTION_B}} | {{PROS}} | {{CONS}} | {{RECOMMENDATION}} |
 
 ## 6. 决策记录
 
 | 决策 | 说明 | 客户决策人 | 项目负责人 | 证据 | 日期 |
-|------|------|------------|------------|------|------|
+| ------ | ------ | ------------ | ------------ | ------ | ------ |
 | 批准 / 拒绝 / 延后 / 重新评估 | {{DECISION_SUMMARY}} | {{CLIENT_DECISION_OWNER}} | {{OWNER}} | {{EVIDENCE_OR_LINK}} | {{CURRENT_DATE}} |
 
 ## 7. 执行与回流

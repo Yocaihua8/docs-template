@@ -1,4 +1,4 @@
-# Replace {{GITHUB_OWNER}} with a real GitHub user or team, including the @ prefix.
+# Review scope for this repository. More specific rules follow the default.
 * {{GITHUB_OWNER}}
 
 /README.md {{GITHUB_OWNER}}

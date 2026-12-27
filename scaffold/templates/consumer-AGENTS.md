@@ -9,7 +9,7 @@
 ## 1. 项目速查
 
 | 项 | 值 |
-|----|----|
+| ---- | ---- |
 | 项目说明 | {{PROJECT_DESCRIPTION}} |
 | 项目类型 | {{PROJECT_TYPE}} |
 | 当前阶段 | {{PHASE}} |
@@ -55,25 +55,16 @@
 
 ## 5. 可选能力文档
 
-以下规则只在对应文件实际存在于本仓库时适用；文件不存在时不得假定项目具备该能力：
+以 [已启用文档](docs/README.md#5-已启用文档) 为准。只读任务相关的规格和脚本，使用对应的接口、数据、权限、架构或交付约定。缺少可选文档时先查现有规格，无需为满足模板创建文件。
 
-| 能力 | 启用后优先读取 / 同步 |
-|------|----------------------|
-| 完整需求 | `docs/requirements/functional-modules.md`、`docs/requirements/use-cases.md`、`docs/requirements/mvp-scope-freeze.md` |
-| 架构与决策 | `docs/design/architecture-overview.md`、`docs/adr/` |
-| API | `docs/design/api-spec.md`、`docs/design/api-changes.md` |
-| 数据或持久化 | `docs/design/database-design.md` |
-| 团队协作 | `CONTRIBUTING.md`、`docs/guides/team-collaboration.md`、`docs/guides/branch-conventions.md` |
-| 本地质量工具 | `docs/guides/testing.md` 与已生成的 `scripts/check-*.ps1` / `scripts/check-*.sh` |
-| 版本发布 | `CHANGELOG.md`、`docs/guides/release-process.md` |
-| 安全与运行 | 已生成的安全、运行手册、故障排查和复盘文档 |
+保留模块边界和依赖方向，避免跨模块直连。已有 ADR 规则时按其条件判断并确认新决策。不为每个局部变更创建 ADR。
 
 ## 6. 验证与文档回流
 
 - 按改动影响选择已有验证：纯文档修改检查链接、格式和一致性；行为变化更新相关测试，接口或数据变化补充契约、迁移与相邻回归；任务包含启动或交互验收时实际运行并检查结果。适用检查通过后，仅在新增变更、失败或未解决风险出现时扩大或重复验证。
 - 无法运行验证时，记录原计划命令、失败原因、关键报错和人工验证方式；未运行不得声称通过。
 - 功能行为变化同步相关 `docs/features/<name>.md`；没有对应文档时，从功能模板创建。
-- 可选能力的接口、数据、架构、团队或发布行为变化，仅在对应文档已生成时同步到 § 5 所列文件。
+- 可选能力的接口、数据、架构、团队或发布行为变化，仅在对应文档已生成时同步到 文档索引列出的实际文件。
 - 新发现的问题写入 `docs/BACKLOG.md`，不要只留在代码注释或临时对话中。
 
 ## 7. 完成时输出
