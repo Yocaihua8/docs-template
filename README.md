@@ -8,17 +8,16 @@
 
 ## 生成效果
 
-以[命令行月历](examples/README.md#可执行的字段示例)为例，选择「个人项目」会生成 7 份文档。
+以[命令行月历](examples/README.md#可执行的字段示例)为例，个人项目默认生成 7 份文档，其中 `features/` 包含功能索引和一份可复用的模板。
 
 ```text
-calendar-demo/
-├─ README.md          项目简介
-└─ docs/
-   ├─ README.md       文档导航
-   ├─ requirements/   项目范围
-   ├─ guides/         运行指南
-   ├─ features/       功能模板
-   └─ style-guide.md  写作规范
+README.md          简介
+docs/
+├─ README.md       导航
+├─ requirements/   范围
+├─ guides/         运行
+├─ features/       功能
+└─ style-guide.md  规范
 ```
 
 | 项目 | 附加模板示例 |
@@ -35,8 +34,9 @@ calendar-demo/
 
 ```text
 $docs-template
-我想用 Python 写个命令行月历。
-按个人项目预览文档，先不写文件。
+我要做一个命令行月历。
+请按个人项目预览文档，
+暂时不要写入文件。
 ```
 
 确认后告诉 Codex「按预览生成」，然后打开 `docs/README.md` 浏览文档。
