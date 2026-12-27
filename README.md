@@ -1,25 +1,44 @@
 # docs-template
 
-**一套中文项目文档模板，帮你和团队写清楚项目要做什么、怎么运行、怎样验收。**
+**为新项目生成中文开发文档。**
 
-告诉 Codex 你的项目想法，它会根据已知信息起草 README、运行指南和功能说明。你也可以用命令行生成模板，自己填写。
+用 Codex 起草 README、需求说明和运行指南，也可以用命令行生成 Markdown 模板，自己填写。
 
-个人项目默认生成 7 份文档，从项目里的 `docs/README.md` 就能找到它们。给客户交付时可以加上报价和验收单，做开源项目时可以加上贡献指南。
+[快速开始](#快速开始) · [示例](examples/order-service/docs/features/order-export.md) · [使用指南](USAGE.md) · [MIT](LICENSE)
 
-## 写出来是什么样？
+## 生成效果
 
-拿示例项目里的「订单导出」来说，接手的人可以直接查到这些约定。
+以[命令行月历](examples/README.md#可执行的字段示例)为例，选择「个人项目」会生成 7 份文档。
 
-- [要导出哪些数据？](examples/order-service/docs/requirements/project-background-and-scope.md) 这一版只导出订单，不含商品明细。
-- [超过 5 万行怎么办？](examples/order-service/docs/features/order-export.md) 提示用户缩小筛选范围，分批导出。
-- [为什么用对象存储？](examples/order-service/docs/adr/ADR-005-export-storage-choice.md) 即使导出和下载由不同的服务器处理，它们也能访问同一份文件。
+```text
+calendar-demo/
+├─ README.md          项目简介
+└─ docs/
+   ├─ README.md       文档导航
+   ├─ requirements/   项目范围
+   ├─ guides/         运行指南
+   ├─ features/       功能模板
+   └─ style-guide.md  写作规范
+```
 
-## 怎么开始？
+| 项目 | 附加模板示例 |
+| --- | --- |
+| 商业 | [项目报价](docs/business/quotation-estimate.md) · [交付验收](docs/business/delivery-acceptance.md) |
+| 开源 | [贡献指南](docs/guides/contributor-guide-template.md) · [行为准则](scaffold/templates/CODE_OF_CONDUCT.md) |
 
-[下载 Codex Skill](https://github.com/Yocaihua8/docs-template/releases/latest)，把解压后的 `docs-template` 文件夹放进 `~/.codex/skills/`。在 Codex 新会话中试试下面的请求。
+## 快速开始
 
-> 用 `$docs-template` 给我的订单管理工具准备文档。第一版只做订单查询和 CSV 导出，先让我看看会生成哪些文件。
+生成器只需 Python 3.8+ 标准库。可先预览，已有文件不会被覆盖。
 
-生成文档需要 Python 3.8 或更高版本，无需安装第三方包。已有文档会保留，遇到冲突会先停下来。
+1. [下载 Codex Skill（ZIP）](https://github.com/Yocaihua8/docs-template/releases/download/v2.0.0/docs-template-skill-v2.0.0.zip)，将包里的 `docs-template` 文件夹放进 `~/.codex/skills/`。
+2. 在项目目录新建 Codex 会话，输入下面的指令。
 
-[命令行试用](USAGE.md#直接试用) · [新项目自动使用](USAGE.md#新建项目时自动使用) · [全部模板](USAGE.md#推荐目录) · [MIT 许可证](LICENSE)
+```text
+$docs-template
+我想用 Python 写个命令行月历。
+按个人项目预览文档，先不写文件。
+```
+
+确认后告诉 Codex「按预览生成」，然后打开 `docs/README.md` 浏览文档。
+
+[命令行试用](USAGE.md#直接试用) · [自动启用](USAGE.md#新建项目时自动使用) · [全部模板](USAGE.md#推荐目录)
