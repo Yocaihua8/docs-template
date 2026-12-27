@@ -1,25 +1,57 @@
 # docs-template
 
-**一套中文项目文档模板，帮你和团队写清楚项目要做什么、怎么运行、怎样验收。**
+**为新项目生成中文开发文档。**
 
-告诉 Codex 你的项目想法，它会根据已知信息起草 README、运行指南和功能说明。你也可以用命令行生成模板，自己填写。
+用 Codex 起草 README、需求说明和运行指南，也可以用命令行生成 Markdown 模板，自己填写。
 
-个人项目默认生成 7 份文档，从项目里的 `docs/README.md` 就能找到它们。给客户交付时可以加上报价和验收单，做开源项目时可以加上贡献指南。
+[让 Agent 安装](#快速开始) · [示例](examples/order-service/docs/features/order-export.md) · [指南](USAGE.md) · [MIT](LICENSE)
 
-## 写出来是什么样？
+## 生成效果
 
-拿示例项目里的「订单导出」来说，接手的人可以直接查到这些约定。
+以[命令行月历](examples/README.md#可执行的字段示例)为例，个人项目默认生成 7 份文档，其中 `features/` 包含功能索引和一份可复用的模板。
 
-- [要导出哪些数据？](examples/order-service/docs/requirements/project-background-and-scope.md) 这一版只导出订单，不含商品明细。
-- [超过 5 万行怎么办？](examples/order-service/docs/features/order-export.md) 提示用户缩小筛选范围，分批导出。
-- [为什么用对象存储？](examples/order-service/docs/adr/ADR-005-export-storage-choice.md) 即使导出和下载由不同的服务器处理，它们也能访问同一份文件。
+```text
+README.md          简介
+docs/
+├─ README.md       导航
+├─ requirements/   范围
+├─ guides/         运行
+├─ features/       功能
+└─ style-guide.md  规范
+```
 
-## 怎么开始？
+| 项目 | 附加模板示例 |
+| --- | --- |
+| 商业 | [项目报价](docs/business/quotation-estimate.md) · [交付验收](docs/business/delivery-acceptance.md) |
+| 开源 | [贡献指南](docs/guides/contributor-guide-template.md) · [行为准则](scaffold/templates/CODE_OF_CONDUCT.md) |
 
-[下载 Codex Skill](https://github.com/Yocaihua8/docs-template/releases/latest)，把解压后的 `docs-template` 文件夹放进 `~/.codex/skills/`。在 Codex 新会话中试试下面的请求。
+## 快速开始
 
-> 用 `$docs-template` 给我的订单管理工具准备文档。第一版只做订单查询和 CSV 导出，先让我看看会生成哪些文件。
+**复制给 Agent，自动安装 Skill**
 
-生成文档需要 Python 3.8 或更高版本，无需安装第三方包。已有文档会保留，遇到冲突会先停下来。
+```text
+请从 GitHub 仓库
+Yocaihua8/docs-template
+下载最新正式版的
+独立 Skill ZIP 包。
+按发布页核对 SHA-256，
+通过后把 docs-template
+装到 Codex 个人技能目录。
+不要覆盖已有的同名目录。
+验证安装并给出调用示例。
+```
 
-[命令行试用](USAGE.md#直接试用) · [新项目自动使用](USAGE.md#新建项目时自动使用) · [全部模板](USAGE.md#推荐目录) · [MIT 许可证](LICENSE)
+也可以[手动下载 ZIP](https://github.com/Yocaihua8/docs-template/releases/download/v2.0.0/docs-template-skill-v2.0.0.zip)，将解压后的 `docs-template` 文件夹放进 `~/.codex/skills/`。
+
+安装后，在项目目录新建 Codex 会话试用。生成文档只需 Python 3.8+ 标准库。
+
+```text
+$docs-template
+我要做一个命令行月历。
+请按个人项目预览文档，
+暂时不要写入文件。
+```
+
+确认后告诉 Codex「按预览生成」，然后打开 `docs/README.md` 浏览文档。
+
+[命令行试用](USAGE.md#直接试用) · [自动启用](USAGE.md#新建项目时自动使用) · [全部模板](USAGE.md#推荐目录)
