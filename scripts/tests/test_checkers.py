@@ -205,16 +205,18 @@ class Content(Workspace):
 
     def test_index_rejects_substrings_wrong_sections_and_missing_templates(self):
         cli(consistency, "missing-directory", code=2)
+        self.write("README.md", "[使用指南](USAGE.md) docs/one/README.md")
         self.write("docs/one/a-template.md", "")
         self.write("docs/one/README.md", "")
         self.write("docs/README.md", "## 2. Directory\nstone/ \n## 3. Later\none/\n")
-        for index in ("README.md", "template-mapping.md"):
+        for index in ("USAGE.md", "template-mapping.md"):
             self.write(index, "docs/README.md docs/one/README.md.bak not-a-template.md")
         issues = consistency.check(self.root)
         self.assertEqual(len(issues), 5, issues)
+        self.assertTrue(any("docs/one/README.md" in issue and "USAGE.md" in issue for issue in issues))
         self.write("docs/README.md", "## 2. Directory\none/\n")
         self.write("docs/one/安装 说明.md", "")
-        for index in ("README.md", "template-mapping.md"):
+        for index in ("USAGE.md", "template-mapping.md"):
             self.write(
                 index, "docs/README.md docs/one/README.md docs/one/a-template.md [安装](docs/one/安装%20说明.md)"
             )

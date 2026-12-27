@@ -14,7 +14,7 @@
 | `.github/workflows/docs-template-checks.yml` | 维护者的三平台回归。下游显式启用 `github-ci` 后只分发 `scaffold/templates/docs-checks.yml` |
 | `SKILL.md`、`agents/openai.yaml` | 项目初始化的触发范围、操作顺序与宿主展示信息。个人 Codex 启动规则由用户单独管理 |
 
-新增文件时检查 source 与 destination、能力包归属、冲突策略、占位符策略、说明和导出字段。同步[主页](README.md)、[文档地图](docs/README.md)及[迁移映射](template-mapping.md)。在空项目和已有文件的项目中验证链接、状态、重复生成和失败恢复。
+新增文件时检查 source 与 destination、能力包归属、冲突策略、占位符策略、说明和导出字段。同步[使用指南的模板目录](USAGE.md#推荐目录)、[文档地图](docs/README.md)及[迁移映射](template-mapping.md)。[仓库首页](README.md)面向初次使用者，保留项目介绍、示例和使用入口。在空项目和已有文件的项目中验证链接、状态、重复生成和失败恢复。
 
 ## 2. 调用与数据流
 
@@ -29,7 +29,7 @@
 | `scripts/lib/doclib.py` | 统一路径、扫描范围、占位符语法和摘要计算。旧 `Get-TemplateTextHash` 与 `template_text_hash` 仍可调用 |
 | `scripts/check-doc-links.py` | 离线解析本地引用，每次调用按文件、路径和目录缓存结果。模板仓库依据分发目的地解析专用入口 |
 | `scripts/check-placeholders.py` | 核对活动文档和复用模板，支持 Consumer 及 TemplateRepository 两种模式 |
-| `scripts/check-docs-consistency.py` | 仅检查脚本所属仓库，拒绝额外路径。核对全部 Markdown 源文件在两个索引中的引用及文档地图 § 2 的目录条目 |
+| `scripts/check-docs-consistency.py` | 仅检查脚本所属仓库，拒绝额外路径。核对 `docs/` 下每份 Markdown 在使用指南与迁移映射中的引用，以及文档地图 § 2 的目录条目 |
 | `scripts/package-skill.py` | 打包白名单模板、启动脚本、Skill 元数据和许可证，安装后按源文件逐字节核对 |
 
 ### 选择与填写
@@ -81,4 +81,4 @@ python3 -B -X utf8 scripts/tests/benchmark.py --runs 5
 
 属性回归覆盖项目组合、依赖闭包、实际字段表、模板摘要、写入失败与并发改动、路径边界、重复标题、生成后的 CI 行为和压缩包独立运行。性能命令按任务输出 JSON，给出每轮端到端秒数与中位数。可重复传入 `--runner bash`、`--runner powershell` 或 `--runner python`。比较版本时核对环境、输入和实际生成数量。
 
-维护 Skill 时先在独立技能父目录试装，运行 `--check`、离线生成和下游双检。打包及个人安装命令见[首页](README.md#codex-自动初始化)。不要把本仓库 CI、测试目录、示例数据或个人配置加入安装包。
+维护 Skill 时先在独立技能父目录试装，运行 `--check`、离线生成和下游双检。打包及个人安装命令见[使用指南](USAGE.md#安装-codex-skill)。不要把本仓库 CI、测试目录、示例数据或个人配置加入安装包。

@@ -433,10 +433,11 @@ try {
         "scripts/lib/run-docs.ps1", "scripts/lib/doclib.py", "scripts/test-docs-template-checks.ps1"
     )
 
-    Set-Content -LiteralPath (Join-Path $tempRoot "README.md") -Encoding UTF8 -Value @"
-# Minimal Template
+    Set-Content -LiteralPath (Join-Path $tempRoot "README.md") -Encoding UTF8 -Value "[Guide](USAGE.md)"
+    Set-Content -LiteralPath (Join-Path $tempRoot "USAGE.md") -Encoding UTF8 -Value @"
+# Minimal guide
 
-This document mentions README.md, but not the nested docs/foo/README.md path.
+This document mentions README.md only.
 "@
 
     Set-Content -LiteralPath (Join-Path $tempRoot "template-mapping.md") -Encoding UTF8 -Value @"
@@ -605,11 +606,13 @@ foreach ($term in @("报价预估", "工期预估", "范围内", "范围外", "�
     Assert-True ($quotation -match [regex]::Escape($term)) "quotation-estimate.md should include: $term."
 }
 
-$rootReadme = Get-Content -LiteralPath (Join-Path $repoRoot "README.md") -Raw -Encoding UTF8
+$homePage = Get-Content -LiteralPath (Join-Path $repoRoot "README.md") -Raw -Encoding UTF8
+Assert-True ($homePage -cmatch '\]\((?:\./)?USAGE\.md(?:#[^)\r\n]+)?\)') "README.md must link to the usage guide."
+$usageGuide = Get-Content -LiteralPath (Join-Path $repoRoot "USAGE.md") -Raw -Encoding UTF8
 $docsReadme = Get-Content -LiteralPath (Join-Path $repoRoot "docs\README.md") -Raw -Encoding UTF8
 $templateMapping = Get-Content -LiteralPath (Join-Path $repoRoot "template-mapping.md") -Raw -Encoding UTF8
-foreach ($content in @($rootReadme, $docsReadme, $templateMapping)) {
-    Assert-True ($content -match [regex]::Escape("business/quotation-estimate.md")) "README, docs README, and template-mapping should reference business/quotation-estimate.md."
+foreach ($content in @($usageGuide, $docsReadme, $templateMapping)) {
+    Assert-True ($content -match [regex]::Escape("business/quotation-estimate.md")) "Usage guide, docs README, and template-mapping should reference business/quotation-estimate.md."
 }
 
 Write-Host "==> real project practice templates cover integration, contract checks, migration, and postmortems"
@@ -661,9 +664,9 @@ $practiceTemplateRefs = @(
     "docs/guides/project-failure-patterns-and-prevention.md"
 )
 
-foreach ($content in @($rootReadme, $templateMapping)) {
+foreach ($content in @($usageGuide, $templateMapping)) {
     foreach ($ref in $practiceTemplateRefs) {
-        Assert-True ($content -match [regex]::Escape($ref)) "README and template-mapping should reference $ref."
+        Assert-True ($content -match [regex]::Escape($ref)) "Usage guide and template-mapping should reference $ref."
     }
 }
 
@@ -731,9 +734,9 @@ $frontendCollaborationRefs = @(
     "docs/guides/merge-conflict-playbook.md"
 )
 
-foreach ($content in @($rootReadme, $templateMapping)) {
+foreach ($content in @($usageGuide, $templateMapping)) {
     foreach ($ref in $frontendCollaborationRefs) {
-        Assert-True ($content -match [regex]::Escape($ref)) "README and template-mapping should reference $ref."
+        Assert-True ($content -match [regex]::Escape($ref)) "Usage guide and template-mapping should reference $ref."
     }
 }
 
@@ -786,9 +789,9 @@ $largeProjectRefs = @(
     "docs/guides/support-policy.md"
 )
 
-foreach ($content in @($rootReadme, $templateMapping)) {
+foreach ($content in @($usageGuide, $templateMapping)) {
     foreach ($ref in $largeProjectRefs) {
-        Assert-True ($content -match [regex]::Escape($ref)) "README and template-mapping should reference $ref."
+        Assert-True ($content -match [regex]::Escape($ref)) "Usage guide and template-mapping should reference $ref."
     }
 }
 
@@ -891,7 +894,7 @@ $licenseGuide = Get-Content -LiteralPath (Join-Path $repoRoot "docs\guides\licen
 foreach ($officialUrl in @("https://opensource.org/licenses", "https://spdx.org/licenses/", "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository")) {
     Assert-True ($licenseGuide -match [regex]::Escape($officialUrl)) "license-selection.md should link to official guidance: $officialUrl."
 }
-Assert-True ($rootReadme -match '不会伪造 `LICENSE`') "README.md should state that the open-source profile does not fabricate a license."
+Assert-True ($usageGuide -match '不会伪造 `LICENSE`') "USAGE.md should state that the open-source profile does not fabricate a license."
 
 Write-Host "==> template repository CI and Consumer CI remain separate"
 $consumerWorkflow = Get-Content -LiteralPath (Join-Path $repoRoot "scaffold\templates\docs-checks.yml") -Raw -Encoding UTF8
@@ -917,7 +920,7 @@ Assert-True ($consumerWorkflowRows.Count -eq 1) "files.tsv should distribute the
 Assert-True ($consumerWorkflowRows[0].packs -ceq "github-ci") "Consumer CI must be an explicit github-ci asset, not part of a default tooling profile."
 Assert-True (@($fileManifest | Where-Object { $_.source -ceq ".github/workflows/docs-template-checks.yml" }).Count -eq 0) "files.tsv must not distribute the template repository workflow."
 foreach ($term in @("github-ci", "strict-ci", "不会自动安装托管平台 CI")) {
-    Assert-True ($rootReadme -match [regex]::Escape($term)) "README.md should explain explicit Consumer CI activation: $term."
+    Assert-True ($usageGuide -match [regex]::Escape($term)) "USAGE.md should explain explicit Consumer CI activation: $term."
 }
 
 Write-Host "==> default profiles stay platform-neutral and capability-driven"
@@ -958,9 +961,9 @@ $profileSpecificRefs = @(
     "docs/guides/license-selection.md",
     "docs/guides/open-source-governance.md"
 )
-foreach ($content in @($rootReadme, $templateMapping)) {
+foreach ($content in @($usageGuide, $templateMapping)) {
     foreach ($ref in $profileSpecificRefs) {
-        Assert-True ($content -match [regex]::Escape($ref)) "README and template-mapping should reference $ref."
+        Assert-True ($content -match [regex]::Escape($ref)) "Usage guide and template-mapping should reference $ref."
     }
 }
 

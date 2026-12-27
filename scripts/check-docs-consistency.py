@@ -25,7 +25,7 @@ def references(text):
 def check(root):
     docs = root / "docs"
     indexes = {
-        name: references((root / name).read_text(encoding="utf-8-sig")) for name in ("README.md", "template-mapping.md")
+        name: references((root / name).read_text(encoding="utf-8-sig")) for name in ("USAGE.md", "template-mapping.md")
     }
     files = sorted(p.relative_to(docs) for p in docs.rglob("*") if p.is_file() and p.suffix.lower() == ".md")
     counts = Counter(p.name for p in files)
