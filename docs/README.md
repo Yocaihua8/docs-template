@@ -12,7 +12,7 @@
 
 | 当前任务 | 阅读入口 |
 | --- | --- |
-| 选择文档能力或生成项目 | [仓库 README](../README.md) 的 profile / pack 与 `../template-mapping.md` |
+| 选择文档能力或生成项目 | [使用指南](../USAGE.md#选择文档)与[迁移映射](../template-mapping.md) |
 | 了解产品或确定范围 | `requirements/project-background-and-scope.md`；完整需求仅在对应 pack 启用时查阅 |
 | 修改功能、架构、API 或数据 | 相关 `features/` 规格及已启用的 architecture / api / data 文档 |
 | 环境、测试或团队协作 | 按需选择 `guides/setup.md`、`guides/testing.md`、`guides/team-collaboration.md` |
@@ -40,7 +40,7 @@
 
 ### 2.2 可选扩展
 
-按需启用；启用后**必须**同步 `../README.md § 推荐目录` 与 `../template-mapping.md § 9 可选扩展类`。
+按需启用。新增模板时，同步更新[模板目录](../USAGE.md#推荐目录)与[迁移映射](../template-mapping.md)。
 
 #### 设计与契约
 
